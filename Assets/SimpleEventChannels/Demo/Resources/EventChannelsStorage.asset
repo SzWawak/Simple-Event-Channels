@@ -14,3 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SimpleEventChannels.EventChannelsStorage
   eventChannels:
   - {fileID: 11400000, guid: a902833cf8fc4d7478cacee4d48deb8e, type: 2}
+  - {fileID: 11400000, guid: 5dbdfe6df9b158b4a8f43ce5a2818737, type: 2}
+  - {fileID: 11400000, guid: a9086181676cdf74d88b870ec9a8c0b6, type: 2}

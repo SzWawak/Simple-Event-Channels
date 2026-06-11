@@ -19,6 +19,13 @@ namespace SimpleEventChannels.Demo
             forbiddenAreaScreen.SetActive(false);
         }
 
+        private void OnDestroy()
+        {
+            // Unsubscribe from event on destroy
+            if (eventChannel == null) return;
+            eventChannel.Unsubscribe<PlayerInForbiddenAreaEvent>(HandlePlayerEnteredForbiddenArea);
+        }
+
         private void HandlePlayerEnteredForbiddenArea(PlayerInForbiddenAreaEvent evt)
         {
             forbiddenAreaScreen.SetActive(evt.Entered);

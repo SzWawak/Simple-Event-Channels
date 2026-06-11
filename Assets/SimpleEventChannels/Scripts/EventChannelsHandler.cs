@@ -6,9 +6,12 @@ namespace SimpleEventChannels
 {
     public class EventChannelsHandler : MonoBehaviour
     {
+        [Tooltip("List of all event channels to be handled by this component.")]
         [SerializeField] private EventChannelBase[] channels;
 
         [Header("Debug")]
+        
+        [Tooltip("Log a message to the console everytime the event is raised using this handler.")]
         [SerializeField] private bool notifyOnRaise = false;
 
         private readonly Dictionary<Type, EventChannelBase> channelsLookup = new();
@@ -18,13 +21,16 @@ namespace SimpleEventChannels
             EnsureInitialized();
         }
 
+        /// <summary>
+        /// Raise the event.
+        /// </summary>
         public void Raise<T>(T evt) where T : IEvent
         {
             if (TryGetChannel<T>(out EventChannelBase channel))
             {
                 if (notifyOnRaise)
                 {
-                    Debug.Log($"Raised event on {name} from {gameObject.name}.");
+                    Debug.Log($"Raised event on {typeof(T)} from {gameObject.name}.");
                 }
 
                 channel.Raise<T>(evt);
@@ -35,6 +41,9 @@ namespace SimpleEventChannels
             }
         }
 
+        /// <summary>
+        /// Subscribe to the event.
+        /// </summary>
         public void Subscribe<T>(Action<T> handler) where T : IEvent
         {
             if (TryGetChannel<T>(out EventChannelBase channel))
@@ -47,6 +56,9 @@ namespace SimpleEventChannels
             }
         }
 
+        /// <summary>
+        /// Unsubscribe from the event.
+        /// </summary>
         public void Unsubscribe<T>(Action<T> handler) where T : IEvent
         {
             if (TryGetChannel<T>(out EventChannelBase channel))
