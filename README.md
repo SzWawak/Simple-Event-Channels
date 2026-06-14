@@ -1,45 +1,85 @@
-### Simple Event Channels
+# Simple Event Channels
 
-## Overwiew
+## Overview
 
-Simple Event Channels provides flexible form of communication between classes in Unity enviroment, simmilar to Event Bus, but without one singleton being in charge of all the events.
-This solution provides controlled way to assign relations between classes without neccesity to manually drag referances in scene or implementing complicated dependency injection systems.
-System is based on the idea of classes being able to communicate using Event Channels - Scriptable Objects that operate like "walkie-talkie".
-When two classes have referance to the same Event Channel, they can raise and subscribe to events handled by those channels.
-Project also contains additional quality of life features like:
-- event channel creator window
-- EventChannelsHandler component automaticly managing multiple event channels from single component
-- safety system to assign unassigned event channels in case of null referance
+Simple Event Channels provides a flexible way for classes in Unity to communicate with each other.  
+It works similarly to an event bus, but without relying on a single global singleton to manage all events.
+
+This approach helps you define relationships between classes in a controlled way, without the need to manually drag references in the scene or implement a more complex dependency injection system.
+
+The system is based on **Event Channels** — Scriptable Objects that act like a "walkie-talkie" between objects.  
+When two classes reference the same Event Channel, one can raise an event and the other can subscribe to it.
+
+The project also includes several quality-of-life features:
+
+- **Event Channel Script Generator** — creates event and channel scripts automatically
+- **Event Channels Handler** — manages multiple event channels from a single component
+- **Fallback initialization system** — can assign missing event channel references when they are not set manually
 
 ## First Steps
 
-1. Declaring an event [^1] - event needs to be a struct that inherits `IEvent` interface.
-2. Declaring an event channel [^1] - channel needs to be a class that inherits `EventChannel<T>` and generic needs to de an event handled by this event channel.
-3. Create Event Channel object - using `Assets/Create` menu like every other ScriptableObject
-4. Assign referances - all classes that have referance to same event channel object will be able to communicate witch each other
-5. Initialize channels [^2] - use `eventChannel = eventChannel.InitializeChannel()` to avoid null referance exeption in case of event channels not being assigned properly
-6. Raising the event - use `eventChannel.Raise()` providing new event as payload
-7. Subscribing to the event - use `eventChannel.Subscribe<T>()` providing event listener as parameter and type of event as generic
-   
-[^1]: Both declarations can be done automaticaly using Event Channel Script Generator
+1. **Declare an event** [^1]  
+   An event must be a `struct` that implements the `IEvent` interface.
 
-[^2]: Optional null check, needs Event Channels Storage to be setup to work properly
+2. **Declare an event channel** [^1]  
+   A channel must be a class that inherits from `EventChannel<T>`, where `T` is the event type handled by that channel.
+
+3. **Create an Event Channel asset**  
+   Create it from the `Assets/Create` menu like any other ScriptableObject.
+
+4. **Assign references**  
+   All classes that reference the same Event Channel asset can communicate with each other through it.
+
+5. **Initialize channels** [^2]  
+   Use `eventChannel = eventChannel.InitializeChannel()` to avoid null reference exceptions when a channel has not been assigned properly.
+
+6. **Raise an event**  
+   Call `eventChannel.Raise(...)` and pass the event instance as the payload.
+
+7. **Subscribe to an event**  
+   Call `eventChannel.Subscribe(...)` and pass the listener method as the callback.
+
+[^1]: Both declarations can be generated automatically using the Event Channel Script Generator.
+
+[^2]: This is an optional safety mechanism that requires Event Channels Storage to be configured correctly.
 
 ## Event Channels Handler
-In case when one component needs to raise and/or subscribe to multiple events on multiple channels, assigning all of them and using them manually would make a mess in the inspector.
-For that reason EventChannelsHandler was created. After adding the component and assigning all necessary channels, events can be raised / subscribed to by using only one referance to handler component.
+
+When a single component needs to raise and/or subscribe to multiple events on multiple channels, manually assigning and handling them can quickly clutter the Inspector.
+
+To solve this, the project includes **Event Channels Handler**.  
+After adding the component and assigning the required channels, you can raise and subscribe to events using only one reference to the handler.
 
 ## Event Channel Script Generator
-Since most of event channels and events have simmilar code structure there is implemented method to create them automaticaly.
-To access the generator wizard navigate to `Assets/Create/SimpleEventChannels/EventChannel Script` (or right click in project tab) and once it's opened provide name of event [^3] as well as optional arguments that will be a payload to that event.
 
-[^3]: To stick to the projects naming convention, provide name of event itself instead of name that ends with *"Event"* or *"EventChannel"*
+Most event channels follow a similar code structure, so the project includes a generator that creates them automatically.
+
+To open the generator, navigate to:
+
+`Assets/Create/SimpleEventChannels/EventChannel Script`
+
+You can also access it from the Project window context menu.
+
+After opening the generator, enter the name of the event [^3] and, optionally, the arguments that should be used as the event payload.
+
+[^3]: To follow the project naming convention, enter the event name itself, without the `Event` or `EventChannel` suffix.
 
 ## Event Channels Storage
 
-To avoid wrighting null checks for every assignment of an event channel, there is suggested way to handle those:
-1. Create `Resources` folder - Folder can be placed anywhere inside project files or if there is one already it can be used instead.
-2. Create `EventChannelsStorage` object - It needs to be inside `Resources` folder.
-3. Assign event channels - Put all the channels used in the project inside `eventChannels` list of `EventChannelsStorage` objects. Channels not listed in the list will not be supported by `InitializeChannel` method.
-4. Initialize channels before using them - Initialization can be done by `eventChannel = eventChannel.InitializeChannel()` at any point before using them.
-Using the method mantioned above will assign channels if they are not assigned and theoreticaly be alternative of assigning them using `[SerializeField]` modifier, but it's important to note that it is less performant way.
+To avoid writing null checks for every event channel reference, the project supports a fallback initialization system:
+
+1. **Create a `Resources` folder**  
+   The folder can be placed anywhere inside the project. If one already exists, you can use it.
+
+2. **Create an `EventChannelsStorage` asset**  
+   Place it inside the `Resources` folder.
+
+3. **Assign event channels**  
+   Add all event channels used in the project to the `eventChannels` list of the `EventChannelsStorage` asset.  
+   Channels not listed there will not be supported by `InitializeChannel()`.
+
+4. **Initialize channels before use**  
+   Call `eventChannel = eventChannel.InitializeChannel()` before using the channel.
+
+This method can automatically assign a channel if it has not been set manually.  
+It is intended as a fallback mechanism, not as a replacement for normal serialized references, and it may be less performant than assigning references directly with `[SerializeField]`.
