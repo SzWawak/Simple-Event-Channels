@@ -16,6 +16,11 @@ The project also includes several quality-of-life features:
 - **Event Channels Handler** — manages multiple event channels from a single component
 - **Fallback initialization system** — can assign missing event channel references when they are not set manually
 
+### Unity version
+Unity 6.3.10f1 (URP) [^4]
+
+[^4]: Base code ("SimpleEventChannels/Scripts") is compatible with all versions since Unity 6, but demo may not work properly with previous versions of unity or with other render pipelines
+
 ## First Steps
 
 1. **Declare an event** [^1]  
