@@ -29,7 +29,7 @@ namespace SimpleEventChannels.Demo
             eventChannel.Unsubscribe<PlayerDiedEvent>(HandlePlayerDeath);
         }
 
-        public void ResetDemo()
+        public static void ResetDemo()
         {
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }

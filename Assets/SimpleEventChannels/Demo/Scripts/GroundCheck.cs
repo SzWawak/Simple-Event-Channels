@@ -7,7 +7,7 @@ namespace SimpleEventChannels.Demo
     {
         public bool IsGrounded { get; private set; } = true;
 
-        private HashSet<Collider> groundColliders = new();
+        private readonly HashSet<Collider> groundColliders = new();
 
         private void OnTriggerEnter(Collider other)
         {

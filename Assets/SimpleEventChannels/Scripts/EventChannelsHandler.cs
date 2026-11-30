@@ -26,14 +26,14 @@ namespace SimpleEventChannels
         /// </summary>
         public void Raise<T>(T evt) where T : IEvent
         {
-            if (TryGetChannel<T>(out EventChannelBase channel))
+            if (TryGetChannel<T>(out EventChannel<T> channel))
             {
                 if (notifyOnRaise)
                 {
                     Debug.Log($"Raised event on {typeof(T)} from {gameObject.name}.");
                 }
 
-                channel.Raise<T>(evt);
+                channel.Raise(evt);
             }
             else
             {
@@ -46,9 +46,9 @@ namespace SimpleEventChannels
         /// </summary>
         public void Subscribe<T>(Action<T> handler) where T : IEvent
         {
-            if (TryGetChannel<T>(out EventChannelBase channel))
+            if (TryGetChannel(out EventChannel<T> channel))
             {
-                channel.Subscribe<T>(handler);
+                channel.Subscribe(handler);
             }
             else
             {
@@ -61,9 +61,9 @@ namespace SimpleEventChannels
         /// </summary>
         public void Unsubscribe<T>(Action<T> handler) where T : IEvent
         {
-            if (TryGetChannel<T>(out EventChannelBase channel))
+            if (TryGetChannel(out EventChannel<T> channel))
             {
-                channel.Unsubscribe<T>(handler);
+                channel.Unsubscribe(handler);
             }
             else
             {
@@ -71,11 +71,18 @@ namespace SimpleEventChannels
             }
         }
 
-        private bool TryGetChannel<T>(out EventChannelBase channel)
+        private bool TryGetChannel<T>(out EventChannel<T> channel) where T : IEvent
         {
             EnsureInitialized();
+
+            if (channelsLookup.TryGetValue(typeof(T), out EventChannelBase channelBase))
+            {
+                channel = channelBase as EventChannel<T>;
+                return channel != null;
+            }
             
-            return channelsLookup.TryGetValue(typeof(T), out channel);
+            channel = null;
+            return false;
         }
         
         private void EnsureInitialized()

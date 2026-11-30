@@ -28,16 +28,6 @@ namespace SimpleEventChannels
             }
         }
 
-        public void Raise(T args)
-        {
-            if (notifyOnRaise)
-            {
-                Debug.Log($"Raised event on {name}.");
-            }
-
-            Raise<T>(args);
-        }
-
         /// <summary>
         /// Subscribe to the event on the event channel. Subscription can be used as IDisposable.
         /// </summary>
@@ -66,10 +56,27 @@ namespace SimpleEventChannels
         
         private class Subscription : IDisposable
         {
-            private Action _dispose;
+            private readonly Action _dispose;
             private bool _disposed;
             public Subscription(Action dispose) => _dispose = dispose;
-            public void Dispose() { if (_disposed) return; _dispose?.Invoke(); _disposed = true; }
+
+            public void Dispose()
+            {
+                Dispose(true);
+                GC.SuppressFinalize(this);
+            }
+
+            protected virtual void Dispose(bool disposing)
+            {
+                if (_disposed) return;
+
+                if (disposing)
+                {
+                    _dispose?.Invoke();
+                }
+
+                _disposed = true;
+            }
         }
     }
 }
